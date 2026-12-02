@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 
 /** Pincel que "brilha" da esquerda para a direita: placeholder enquanto os dados chegam. */
 @Composable
@@ -80,8 +81,8 @@ fun SwipeDelete(onDelete: () -> Unit, content: @Composable () -> Unit) {
         state = state,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
-            Box(Modifier.fillMaxSize().background(Color(0xFFB3261E)).padding(end = 22.dp), contentAlignment = Alignment.CenterEnd) {
-                Icon(Icons.Filled.Delete, t("Apagar", "Delete"), tint = Color.White)
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error).padding(end = 22.dp), contentAlignment = Alignment.CenterEnd) {
+                Icon(Icons.Filled.Delete, t("Apagar", "Delete"), tint = MaterialTheme.colorScheme.onError)
             }
         },
     ) {
@@ -92,10 +93,14 @@ fun SwipeDelete(onDelete: () -> Unit, content: @Composable () -> Unit) {
 /** Entrada suave: o bloco sobe e aparece, com um pequeno atraso por posição. */
 @Composable
 fun Appear(index: Int, content: @Composable () -> Unit) {
-    val a = remember { Animatable(0f) }
+    val ctx = LocalContext.current
+    // Respeita "Remover animações" do Android: mostra logo, sem movimento.
+    val still = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    val a = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(Unit) {
-        delay(index * 70L)
-        a.animateTo(1f, tween(420))
+        if (still) return@LaunchedEffect
+        delay(index.coerceAtMost(6) * 45L)
+        a.animateTo(1f, tween(380, easing = AppEase))
     }
-    Box(Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 28.dp.toPx() }) { content() }
+    Box(Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 14.dp.toPx() }) { content() }
 }

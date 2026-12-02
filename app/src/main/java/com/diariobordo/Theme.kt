@@ -3,6 +3,8 @@ package com.diariobordo
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -147,6 +149,14 @@ object UiPrefs {
     fun setLed(ctx: Context, v: Int) { led = v; ctx.getSharedPreferences("diario", 0).edit().putInt("led_color", v).apply() }
 }
 
+/** Barlow, para títulos, botões, etiquetas e números (res/font, licença OFL). */
+val Barlow = FontFamily(
+    Font(R.font.barlow_regular, FontWeight.Normal),
+    Font(R.font.barlow_medium, FontWeight.Medium),
+    Font(R.font.barlow_semibold, FontWeight.SemiBold),
+    Font(R.font.barlow_bold, FontWeight.Bold),
+)
+
 /** Curva de movimento: desacelera até parar (cubic-bezier 0.22, 1, 0.36, 1). */
 val AppEase = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
@@ -216,11 +226,24 @@ fun GarageTheme(brand: Brand, content: @Composable () -> Unit) {
         )
     }
     val d = Typography()
+    // Barlow (a DIN-like face, as on road signs and instrument clusters) for headings, titles, labels and numbers;
+    // body text stays in the system face. Tabular figures so values in lists and gauges line up.
+    val num = "tnum"
     val type = d.copy(
-        headlineSmall = d.headlineSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.25).sp),
-        titleLarge = d.titleLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
-        titleMedium = d.titleMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.2.sp),
-        labelSmall = d.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp),
+        displayLarge = d.displayLarge.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp, fontFeatureSettings = num),
+        displayMedium = d.displayMedium.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.25).sp, fontFeatureSettings = num),
+        displaySmall = d.displaySmall.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp, fontFeatureSettings = num),
+        headlineLarge = d.headlineLarge.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.25).sp, fontFeatureSettings = num),
+        headlineMedium = d.headlineMedium.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp, fontFeatureSettings = num),
+        headlineSmall = d.headlineSmall.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp, fontFeatureSettings = num),
+        titleLarge = d.titleLarge.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp, fontFeatureSettings = num),
+        titleMedium = d.titleMedium.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, letterSpacing = 0.1.sp, fontFeatureSettings = num),
+        titleSmall = d.titleSmall.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, letterSpacing = 0.1.sp, fontFeatureSettings = num),
+        bodyLarge = d.bodyLarge.copy(fontFeatureSettings = num),
+        bodyMedium = d.bodyMedium.copy(fontFeatureSettings = num),
+        labelLarge = d.labelLarge.copy(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, letterSpacing = 0.2.sp, fontFeatureSettings = num),
+        labelMedium = d.labelMedium.copy(fontFamily = Barlow, fontWeight = FontWeight.Medium, fontSize = 13.sp, letterSpacing = 0.3.sp, fontFeatureSettings = num),
+        labelSmall = d.labelSmall.copy(fontFamily = Barlow, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.3.sp, fontFeatureSettings = num),
     )
     val shapes = Shapes(
         extraSmall = RoundedCornerShape(4.dp), small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(12.dp),
