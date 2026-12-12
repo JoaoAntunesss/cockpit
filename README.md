@@ -18,8 +18,11 @@ A logbook for your car, on Android. Fuel consumption, maintenance, expenses, dea
 - **Extras:** shared car, community, search in your histories, lock with your phone's PIN or fingerprint, backup to a file and to the cloud, CSV import, car sale report, Portuguese and English.
 - **In-app updates:** Settings > Check for updates.
 
-<!-- Screenshots: add PNGs to docs/screenshots and reference them here, for example:
-<img src="docs/screenshots/home.png" width="240"> -->
+## Screenshots
+
+<p align="center"><img src="docs/screenshots/home.webp" width="24%" alt="Home with consumption and budget"> <img src="docs/screenshots/fuel.webp" width="24%" alt="Fuel prices on an LED sign"> <img src="docs/screenshots/maintenance.webp" width="24%" alt="Documents and deadlines"> <img src="docs/screenshots/expenses.webp" width="24%" alt="Expenses and cost per km"></p>
+
+More on the [Cockpit page](https://awdigital.pt/cockpit/).
 
 ## Install
 
