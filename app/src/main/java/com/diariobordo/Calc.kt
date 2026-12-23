@@ -208,3 +208,16 @@ fun serviceEstimate(services: List<Service>, category: String): Double? {
     val last = services.filter { it.category == category && it.parts + it.labor > 0 }.sortedByDescending { it.date }.take(3)
     return if (last.isEmpty()) null else last.sumOf { it.parts + it.labor } / last.size
 }
+
+// ---------- Custo de uma viagem ----------
+
+data class TripCost(val km: Double, val qty: Double, val fuel: Double, val total: Double, val each: Double)
+
+/** Contas de uma viagem: consumo em L (ou kWh) aos 100, preço por L (ou kWh). Null se faltar algum valor. */
+fun tripCost(km: Double, roundTrip: Boolean, cons: Double, price: Double, tolls: Double, people: Int): TripCost? {
+    if (km <= 0 || cons <= 0 || price <= 0 || tolls < 0) return null
+    val k = if (roundTrip) km * 2 else km
+    val q = k * cons / 100
+    val total = q * price + tolls
+    return TripCost(k, q, q * price, total, total / people.coerceAtLeast(1))
+}

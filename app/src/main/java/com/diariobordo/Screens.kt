@@ -554,6 +554,7 @@ fun FuelScreen(d: CarData, a: Actions, pad: PaddingValues, prices: PricesState, 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!isEv(d.vehicle.fuelType)) PriceCard(d.vehicle.fuelType, prices, onRefresh, a.nearby)
                 if (isEv(d.vehicle.fuelType) || isPhev(d.vehicle.fuelType)) ChargerCard(a.nearbyEv)
+                TripCard(d, st.avg, st.pricePerL, prices)
             }
         }
         if (d.fuelings.isEmpty()) {

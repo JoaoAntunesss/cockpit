@@ -11,6 +11,7 @@ A logbook for your car, on Android. Fuel consumption, maintenance, expenses, dea
 - **Deadlines:** insurance, inspection and road tax (IUC), with alerts even when the app is closed. IUC follows the new calendar (2026, 2027 and 2028 onwards).
 - **Expenses:** monthly charts, cost per km, month forecast, monthly budget, year summary and a yearly PDF report.
 - **Prices:** national average per fuel (DGEG) shown on an LED price sign, price-drop alerts, and fuel stations and chargers near you.
+- **Trip cost:** what a trip costs with your car's real consumption, today's fuel price and tolls, split between everyone.
 - **Parking:** save where you parked, get guided back to the car and search nearby car parks.
 - **Widgets:** your car, fuel prices, one-tap "Refuel" and reminders.
 - **Cards:** fuel and loyalty cards with barcodes.
