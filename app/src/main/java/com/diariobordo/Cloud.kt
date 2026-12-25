@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.room.withTransaction
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -156,22 +157,24 @@ object Cloud {
         val snap = try { Gson().fromJson(json, Snapshot::class.java) } catch (e: Exception) { null } ?: return@withContext false
         if (snap.vehicles.isNullOrEmpty()) return@withContext false
         val db = AppDb.get(ctx)
-        db.clearAllTables()
-        val dao = db.dao()
-        snap.vehicles.forEach { dao.saveVehicle(it) }
-        snap.fuelings.forEach { dao.saveFueling(it) }
-        val dir = File(ctx.filesDir, "docs").apply { mkdirs() }
-        fun pathFor(kind: String, id: Long): String {
-            val img = snap.images.firstOrNull { it.kind == kind && it.docId == id } ?: return ""
-            return File(dir, "restored_${kind}_${id}_${System.currentTimeMillis()}.jpg")
-                .also { it.writeBytes(Base64.decode(img.b64, Base64.NO_WRAP)) }.absolutePath
+        db.withTransaction { // se algo falhar a meio, os dados que cá estavam ficam como estavam
+            for (t in listOf("Vehicle", "Fueling", "Service", "Expense", "Reminder", "Doc", "FuelCard", "Tire")) db.openHelper.writableDatabase.execSQL("DELETE FROM `$t`")
+            val dao = db.dao()
+            snap.vehicles.forEach { dao.saveVehicle(it) }
+            snap.fuelings.forEach { dao.saveFueling(it) }
+            val dir = File(ctx.filesDir, "docs").apply { mkdirs() }
+            fun pathFor(kind: String, id: Long): String {
+                val img = snap.images.firstOrNull { it.kind == kind && it.docId == id } ?: return ""
+                return File(dir, "restored_${kind}_${id}_${System.currentTimeMillis()}.jpg")
+                    .also { it.writeBytes(Base64.decode(img.b64, Base64.NO_WRAP)) }.absolutePath
+            }
+            snap.services.forEach { dao.saveService(it.copy(image = pathFor("svc", it.id))) }
+            snap.expenses.forEach { dao.saveExpense(it.copy(image = pathFor("exp", it.id))) }
+            snap.reminders.forEach { dao.saveReminder(it) }
+            snap.docs.forEach { dao.saveDoc(it.copy(image = pathFor("doc", it.id))) }
+            snap.cards.orEmpty().forEach { dao.saveCard(it) }
+            snap.tires.orEmpty().forEach { dao.saveTire(it) }
         }
-        snap.services.forEach { dao.saveService(it.copy(image = pathFor("svc", it.id))) }
-        snap.expenses.forEach { dao.saveExpense(it.copy(image = pathFor("exp", it.id))) }
-        snap.reminders.forEach { dao.saveReminder(it) }
-        snap.docs.forEach { dao.saveDoc(it.copy(image = pathFor("doc", it.id))) }
-        snap.cards.orEmpty().forEach { dao.saveCard(it) }
-        snap.tires.orEmpty().forEach { dao.saveTire(it) }
         true
     }
 }

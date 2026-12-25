@@ -98,7 +98,10 @@ class MainVm(app: Application) : AndroidViewModel(app) {
             t("Por segurança, termina a sessão, entra outra vez e repete.", "For security, sign out, sign in again and repeat.")
         }
     }
-    fun uploadNow() = cloudJob(tr("Cópia guardada na nuvem.")) { Cloud.upload(ctxApp); null }
+    fun uploadNow() = cloudJob(tr("Cópia guardada na nuvem.")) {
+        // sem carros não há nada para guardar, e apagava a cópia que está na nuvem
+        if (vehicles.value.isEmpty()) t("Ainda não tens carros para guardar.", "You have no cars to back up yet.") else { Cloud.upload(ctxApp); null }
+    }
     fun restoreNow() = cloudJob { if (Cloud.restore(ctxApp)) tr("Dados restaurados da nuvem.") else tr("Ainda não há cópia na nuvem.") }
 
     fun setAuto(on: Boolean) {
@@ -166,7 +169,9 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     }
 
     fun deleteVehicle(v: Vehicle) = viewModelScope.launch {
+        val fotos = dao.services(v.id).first().map { it.image } + dao.expenses(v.id).first().map { it.image } + dao.docs(v.id).first().map { it.image }
         dao.deleteVehicle(v.id)
+        fotos.filter { it.isNotBlank() }.forEach { try { java.io.File(it).delete() } catch (_: Exception) {} }
         vehicles.value.firstOrNull { it.id != v.id }?.let { select(it.id) }
     }
 

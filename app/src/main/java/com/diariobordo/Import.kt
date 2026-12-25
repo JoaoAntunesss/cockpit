@@ -35,7 +35,7 @@ object Importer {
         for (f in FORMATS) try { return LocalDate.parse(x, f) } catch (_: Exception) {}
         return null
     }
-    private fun number(s: String): Double? = s.replace("€", "").replace(" ", "").replace(',', '.').toDoubleOrNull()
+    private fun number(s: String): Double? = parseNum(s)
 
     fun parse(text: String, vehicleId: Long): Parsed {
         val lines = text.removePrefix("﻿").lines().filter { it.isNotBlank() }

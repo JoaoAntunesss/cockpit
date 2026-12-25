@@ -13,7 +13,18 @@ val PT: Locale get() = if (Lang.en()) Locale.UK else Locale("pt", "PT")
 fun fmt(d: Double, dec: Int = 1): String = String.format(PT, "%.${dec}f", d)
 fun fint(n: Int): String = String.format(PT, "%,d", n)
 fun eur(d: Double): String = fmt(d, 2) + " €"
-fun num(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()
+fun num(s: String): Double? = parseNum(s)
+/** «1.234,56», «1 234,56» e «1,234.56» valem todos 1234,56. */
+fun parseNum(s: String): Double? {
+    val x = s.filter { !it.isWhitespace() && it != '€' && it != '\u00a0' && it != '\u202f' }
+    val c = x.lastIndexOf(','); val d = x.lastIndexOf('.')
+    val y = when {
+        c >= 0 && d >= 0 -> if (c > d) x.replace(".", "").replace(',', '.') else x.replace(",", "")
+        x.count { it == ',' } > 1 || x.count { it == '.' } > 1 -> x.replace(",", "").replace(".", "")
+        else -> x.replace(',', '.')
+    }
+    return y.toDoubleOrNull()
+}
 fun dec(d: Double): String = if (d == 0.0) "" else d.toString().replace('.', if (Lang.en()) '.' else ',')
 fun dateLabel(epochDay: Long): String {
     val d = LocalDate.ofEpochDay(epochDay)
