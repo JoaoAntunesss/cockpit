@@ -45,6 +45,7 @@ class CapturasTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         if (claro) ctx.getSharedPreferences("diario", 0).edit().putInt("ui_mode", 2).commit()
         dados(ctx, marca, cheio)
+        runCatching { androidx.work.WorkManager.initialize(ctx, androidx.work.Configuration.Builder().build()) }
         r.mainClock.autoAdvance = false
         ActivityScenario.launch(MainActivity::class.java).use {
             passa(4000); foto("$nome-1-inicio")
