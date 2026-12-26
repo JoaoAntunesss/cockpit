@@ -25,6 +25,7 @@ class CapturasTest {
 
     private fun dados(ctx: Context, marca: String, cheio: Boolean) = runBlocking {
         ctx.getSharedPreferences("diario", 0).edit().putBoolean("onboarded", true).putBoolean("tips_off", cheio).commit()
+        runCatching { AppDb::class.java.getDeclaredField("inst").apply { isAccessible = true }.set(null, null) }
         val dao = AppDb.get(ctx).dao()
         val hoje = LocalDate.now().toEpochDay()
         val v = dao.saveVehicle(Vehicle(name = "O meu carro", brand = marca, model = "320d", year = 2019, engine = "2.0 190cv", fuelType = "Gasóleo", tankL = 59, plate = "00-AW-26", km = 100915, purchasePrice = 24000.0, purchaseKm = 80000, currentValue = 19000.0, monthlyBudget = 180.0))
@@ -49,7 +50,7 @@ class CapturasTest {
         r.mainClock.autoAdvance = false
         ActivityScenario.launch(MainActivity::class.java).use {
             passa(4000); foto("$nome-1-inicio")
-            r.onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp(durationMillis = 300) }; passa(); foto("$nome-2-inicio-baixo")
+            r.onAllNodes(isRoot()).onFirst().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(centerX, height * .75f), androidx.compose.ui.geometry.Offset(centerX, height * .15f), 300) }; passa(); foto("$nome-2-inicio-baixo")
             if (tudo) for ((i, s) in listOf("Abastecer", "Oficina", "Gastos", "Parque", "Cartões").withIndex()) {
                 r.onAllNodesWithText(s).onLast().performClick(); passa(); foto("$nome-${i + 3}-${s.lowercase().take(4)}")
             }
