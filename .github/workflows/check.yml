@@ -1,9 +1,9 @@
-name: Check build (branches)
+name: Capturas
 on:
   push:
-    branches-ignore: [main]
+    branches: [capturas]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,4 +13,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle compileDebugKotlin --no-daemon --stacktrace
+      - name: Testar e fotografar
+        run: gradle testDebugUnitTest --no-daemon --continue > saida.txt 2>&1 || true
+      - name: Guardar no ramo de imagens
+        if: always()
+        run: |
+          mkdir -p /tmp/o && cp -r app/build/capturas/. /tmp/o/ 2>/dev/null || true
+          (grep -nE "^e: |warning:.*unused|FAILED|Exception|BUILD|Caused by|at com.diariobordo" saida.txt | head -150; echo ----; tail -40 saida.txt) > /tmp/o/saida.txt
+          cd /tmp/o && git init -q -b capturas-imagens && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm capturas
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-imagens
