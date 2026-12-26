@@ -327,12 +327,12 @@ fun HomeScreen(d: CarData, a: Actions, pad: PaddingValues) {
         }
         item { SectionTitle(t("Estado do carro", "Car status"), tr("Ver todos")) { a.goTab(Tab.MAINT) } }
         item {
-            if (rems.isEmpty()) Empty(Icons.Filled.Build, tr("Ainda não tens avisos. Cria um na secção Manutenção, por exemplo para o óleo."), tr("Criar aviso")) { a.remNew() }
+            if (rems.isEmpty()) Empty(Icons.Filled.Build, tr("Ainda não tens avisos. Cria um, por exemplo para o óleo."), tr("Criar aviso")) { a.remNew() }
             else Appear(2) { ServiceRings(rems, curKm) { a.goTab(Tab.MAINT) } }
         }
         item { SectionTitle(tr("Últimos registos")) }
         item {
-            if (recents.isEmpty()) Empty(Icons.Filled.LocalGasStation, tr("Sem registos ainda. Usa o botão Registar para o primeiro abastecimento ou intervenção."))
+            if (recents.isEmpty()) Empty(Icons.Filled.LocalGasStation, tr("Sem registos ainda. Toca no + para o primeiro abastecimento ou intervenção."))
             else Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
                 Column { recents.forEach { r -> Row3(r.icon, r.title, r.sub, eur(r.value), onClick = r.open) } }
             }
@@ -524,7 +524,7 @@ fun FuelScreen(d: CarData, a: Actions, pad: PaddingValues, prices: PricesState, 
         verticalArrangement = Gap,
     ) {
         item {
-            Text(tr("Combustível"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(t("Abastecer", "Fuel"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(if (isEv(d.vehicle.fuelType)) "${d.vehicle.name} · " + t("bateria de ${d.vehicle.tankL} kWh", "${d.vehicle.tankL} kWh battery") else "${d.vehicle.name} · depósito de ${d.vehicle.tankL} L", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {
@@ -771,7 +771,7 @@ fun MaintScreen(d: CarData, a: Actions, pad: PaddingValues) {
         verticalArrangement = Gap,
     ) {
         item {
-            Text(tr("Manutenção"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(t("Oficina", "Service"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("${d.vehicle.name} · ${fint(d.vehicle.km)} km", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item { SectionTitle(tr("Documentos e prazos"), tr("Novo")) { a.doc(null) } }
