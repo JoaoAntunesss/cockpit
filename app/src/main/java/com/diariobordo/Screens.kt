@@ -356,7 +356,7 @@ private fun Hero(v: Vehicle, avg: Double?, monthSpend: Double, perKm: Double?, o
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 listOf(v.model, v.fuelType, v.engine, if (v.year > 0) v.year.toString() else "").filter { it.isNotBlank() }.joinToString(" · "),
-                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             Plate(v.plate, onPlate)
         }
@@ -685,7 +685,7 @@ private fun PriceCard(fuelType: String, ps: PricesState, onRefresh: () -> Unit, 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                tr("PREÇOS MÉDIOS · PORTUGAL"), color = Color.White.copy(alpha = 0.7f),
+                tr("Preços médios em Portugal"), color = Color.White.copy(alpha = 0.7f),
                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
                 modifier = Modifier.weight(1f),
             )
@@ -720,7 +720,7 @@ private fun PriceCard(fuelType: String, ps: PricesState, onRefresh: () -> Unit, 
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
                     Text(fuelLabel(f), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        if (isMine) tr("O TEU COMBUSTÍVEL") else "${fmt(f.min, 3)} – ${fmt(f.max, 3)}",
+                        if (isMine) tr("O teu combustível") else "${fmt(f.min, 3)} – ${fmt(f.max, 3)}",
                         color = if (isMine) led else Color.White.copy(alpha = 0.45f), fontSize = 10.sp, letterSpacing = 0.8.sp,
                     )
                 }
