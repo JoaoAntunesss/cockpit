@@ -188,7 +188,7 @@ fun CardsScreen(cards: List<FuelCard>, pad: PaddingValues, onOpen: (FuelCard) ->
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Text(c.name.ifBlank { sb.label }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(sb.label, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
-                    Text("•••• " + c.number.takeLast(4), color = Color.White.copy(alpha = 0.85f), fontFamily = FontFamily.Monospace, fontSize = 14.sp)
+                    Text("•••• " + c.number.takeLast(4), color = Color.White.copy(alpha = 0.85f), fontFamily = Barlow, fontSize = 14.sp)
                 }
                 Icon(Icons.Filled.QrCodeScanner, null, tint = Color.White.copy(alpha = 0.8f))
             }
@@ -218,13 +218,13 @@ fun CardView(c: FuelCard, onEdit: () -> Unit, onClose: () -> Unit) {
                     Text(sb.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White).padding(16.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(16.dp), contentAlignment = Alignment.Center) {
                 if (bmp != null) Image(
                     bmp.asImageBitmap(), tr("Código do cartão"), contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth().height(if (is2D(c.format)) 260.dp else 130.dp),
                 ) else Text(tr("Não consegui desenhar o código. Usa o número abaixo."), color = Color.Black)
             }
-            Text(c.number, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.fillMaxWidth(), maxLines = 2)
+            Text(c.number, fontFamily = Barlow, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.fillMaxWidth(), maxLines = 2)
             if (c.notes.isNotBlank()) Text(c.notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onEdit, modifier = Modifier.weight(1f).height(48.dp)) { Text(tr("Editar")) }

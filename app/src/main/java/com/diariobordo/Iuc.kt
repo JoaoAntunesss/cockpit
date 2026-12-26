@@ -64,7 +64,7 @@ fun IucCard(car: Vehicle, onAddDoc: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("IUC: quando pagar", "Road tax (IUC): when to pay"), style = MaterialTheme.typography.titleMedium)

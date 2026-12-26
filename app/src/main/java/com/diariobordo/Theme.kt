@@ -174,6 +174,9 @@ fun chartColors(): ChartColors = if (isDark()) DarkChart else LightChart
 @Composable
 fun isDark(): Boolean = when (UiPrefs.mode) { 1 -> true; 2 -> false; else -> isSystemInDarkTheme() }
 
+/** Marca do carro escolhido, para peças que são sempre escuras (o mostrador). */
+val LocalBrandKey = androidx.compose.runtime.staticCompositionLocalOf { "" }
+
 /** Estilo "cockpit": escuro por defeito (ou claro/sistema), com a cor da marca como luz de painel. */
 @Composable
 fun GarageTheme(brand: Brand, content: @Composable () -> Unit) {
@@ -249,5 +252,7 @@ fun GarageTheme(brand: Brand, content: @Composable () -> Unit) {
         extraSmall = RoundedCornerShape(4.dp), small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(12.dp),
         large = RoundedCornerShape(16.dp), extraLarge = RoundedCornerShape(24.dp),
     )
-    MaterialTheme(colorScheme = scheme, typography = type, shapes = shapes, content = content)
+    androidx.compose.runtime.CompositionLocalProvider(LocalBrandKey provides brand.key) {
+        MaterialTheme(colorScheme = scheme, typography = type, shapes = shapes, content = content)
+    }
 }

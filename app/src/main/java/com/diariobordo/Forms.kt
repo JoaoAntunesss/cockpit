@@ -109,7 +109,7 @@ fun FormSwitch(title: String, desc: String? = null, checked: Boolean, onChange: 
 /** Campo de escolha (data, lista) com o mesmo aspeto dos campos de texto. */
 @Composable
 private fun FieldBox(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outline, shape).clickable(onClick = onClick)
@@ -132,7 +132,7 @@ fun NumField(
 ) {
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true,
-        isError = isError, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+        isError = isError, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
         supportingText = { if (isError) Text(tr("Confirma este valor")) else if (!hint.isNullOrBlank()) Text(hint) },
     )
@@ -145,7 +145,7 @@ fun TxtField(
 ) {
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true,
-        isError = isError, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+        isError = isError, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
         supportingText = { if (isError) Text(tr("Preenche este campo")) },
     )
 }

@@ -80,7 +80,7 @@ fun YearSheet(d: CarData, onClose: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 years.take(5).forEach { yr -> FilterChip(selected = year == yr, onClick = { year = yr }, label = { Text(yr.toString()) }) }
             }
-            Text(eur(y.total), fontSize = 40.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(eur(y.total), fontSize = 40.sp, fontFamily = Barlow, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(t("gastos em ${y.year} com ${d.vehicle.name}", "spent in ${y.year} on ${d.vehicle.name}"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             val lines = buildList {
                 add(t("Combustível", "Fuel") to eur(y.fuel))
@@ -92,7 +92,7 @@ fun YearSheet(d: CarData, onClose: () -> Unit) {
                 add(t("Custo por km", "Cost per km") to (y.costPerKm?.let { fmt(it, 3) + " €" } ?: "—"))
                 add(t("Mês mais caro", "Costliest month") to (y.costliest?.let { it.first.month.getDisplayName(java.time.format.TextStyle.FULL, PT) + " · " + eur(it.second) } ?: "—"))
             }
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     lines.forEach { (k, v) ->
                         Row(Modifier.fillMaxWidth()) {

@@ -200,7 +200,7 @@ fun ParkScreen(car: Vehicle, pad: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Card(colors = card, border = border, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Card(colors = card, border = border, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.Filled.LocalParking, null, tint = MaterialTheme.colorScheme.primary)
@@ -260,7 +260,7 @@ fun ParkScreen(car: Vehicle, pad: PaddingValues) {
             shown.isEmpty() -> item { Text(t("Nenhum parque com este filtro.", "No car parks match this filter."), style = MaterialTheme.typography.bodyMedium) }
             else -> {
                 item {
-                    Card(colors = card, border = border, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                    Card(colors = card, border = border, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
                         Column {
                             shown.forEach { l ->
                                 ListItem(

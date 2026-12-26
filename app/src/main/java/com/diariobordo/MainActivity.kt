@@ -42,15 +42,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-enum class Tab(val label: String, val icon: ImageVector, val fab: String) {
-    HOME("Início", Icons.Filled.Home, "Registar"),
-    FUEL("Combustível", Icons.Filled.LocalGasStation, "Abastecer"),
-    MAINT("Manutenção", Icons.Filled.Build, "Intervenção"),
-    COSTS("Gastos", Icons.Filled.BarChart, "Despesa"),
-    PARK("Parque", Icons.Filled.LocalParking, "Parque"),
-    CARDS("Cartões", Icons.Filled.CreditCard, "Novo cartão"),
+enum class Tab(val label: String, val icon: ImageVector, val fab: String, val short: String, val shortEn: String) {
+    HOME("Início", Icons.Filled.Home, "Registar", "Início", "Home"),
+    FUEL("Combustível", Icons.Filled.LocalGasStation, "Abastecer", "Abastecer", "Fuel"),
+    MAINT("Manutenção", Icons.Filled.Build, "Intervenção", "Oficina", "Service"),
+    COSTS("Gastos", Icons.Filled.BarChart, "Despesa", "Gastos", "Costs"),
+    PARK("Parque", Icons.Filled.LocalParking, "Parque", "Parque", "Parking"),
+    CARDS("Cartões", Icons.Filled.CreditCard, "Novo cartão", "Cartões", "Cards"),
 }
 
 sealed interface Dlg {
@@ -298,8 +299,8 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
             },
             bottomBar = {
                 if (d != null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(selected = tab == t, onClick = { tab = t }, icon = { Icon(t.icon, null) }, label = { Text(tr(t.label), maxLines = 1) }, alwaysShowLabel = false)
+                    Tab.entries.forEach { tb ->
+                        NavigationBarItem(selected = tab == tb, onClick = { tab = tb }, icon = { Icon(tb.icon, null) }, label = { Text(t(tb.short, tb.shortEn), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.sp)) })
                     }
                 }
             },
@@ -434,7 +435,7 @@ private fun fuelNote(f: Fueling, prev: List<Fueling>, type: String): String? {
     val base = t("Guardado · ", "Saved · ") + fmt(cons) + " " + consUnit(type) + " km"
     val avg = before.avg ?: return base
     return when {
-        cons < avg * 0.97 -> base + t(" · melhor que a tua média 🎉", " · better than your average 🎉")
+        cons < avg * 0.97 -> base + t(" · melhor que a tua média", " · better than your average")
         cons > avg * 1.08 -> base + t(" · acima da tua média", " · above your average")
         else -> base + t(" · na tua média", " · right on your average")
     }
