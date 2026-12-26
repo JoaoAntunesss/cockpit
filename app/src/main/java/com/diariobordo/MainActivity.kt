@@ -26,6 +26,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -273,9 +274,6 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
                     actions = {
                         IconButton(onClick = { vm.loadCompare(); dlg = Dlg.Comm }) { Icon(Icons.Filled.Groups, t("Comunidade", "Community")) }
                         if (d != null) IconButton(onClick = { evMode = isEv(d.vehicle.fuelType) || isPhev(d.vehicle.fuelType); dlg = Dlg.MapD }) { Icon(Icons.Filled.Map, tr("Mapa")) }
-                        IconButton(onClick = { dlg = Dlg.Account }) {
-                            Icon(if (acc.email != null) Icons.Filled.CloudDone else Icons.Filled.AccountCircle, tr("Conta e nuvem"))
-                        }
                         var menu by remember { mutableStateOf(false) }
                         Box {
                             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("Mais")) }
@@ -289,6 +287,10 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
                                     onClick = { menu = false; vm.loadCompare(); dlg = Dlg.Compare },
                                 )
                                 DropdownMenuItem(
+                                    text = { Text(tr("Conta e nuvem")) }, leadingIcon = { Icon(if (acc.email != null) Icons.Filled.CloudDone else Icons.Filled.AccountCircle, null) },
+                                    onClick = { menu = false; dlg = Dlg.Account },
+                                )
+                                DropdownMenuItem(
                                     text = { Text(tr("Definições e exportar")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
                                     onClick = { menu = false; dlg = Dlg.Settings },
                                 )
@@ -298,9 +300,25 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
                 )
             },
             bottomBar = {
-                if (d != null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                if (d != null) Row(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).navigationBarsPadding().padding(horizontal = 4.dp),
+                ) {
+                    val size = with(androidx.compose.ui.platform.LocalDensity.current) { 11.5.dp.toSp() }
                     Tab.entries.forEach { tb ->
-                        NavigationBarItem(selected = tab == tb, onClick = { tab = tb }, icon = { Icon(tb.icon, null) }, label = { Text(t(tb.short, tb.shortEn), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.sp)) })
+                        val on = tab == tb
+                        val tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        Column(
+                            Modifier.weight(1f).height(66.dp).clip(RoundedCornerShape(14.dp))
+                                .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { tab = tb },
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                        ) {
+                            Box(
+                                Modifier.size(46.dp, 30.dp).clip(RoundedCornerShape(15.dp)).background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(tb.icon, null, Modifier.size(23.dp), tint = tint) }
+                            Spacer(Modifier.height(4.dp))
+                            Text(t(tb.short, tb.shortEn), color = if (on) MaterialTheme.colorScheme.onSurface else tint, maxLines = 1, softWrap = false, fontSize = size, lineHeight = size, letterSpacing = 0.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
+                        }
                     }
                 }
             },

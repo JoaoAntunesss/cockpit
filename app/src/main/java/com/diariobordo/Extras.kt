@@ -267,7 +267,7 @@ private fun CompareBars(title: String, unit: String, items: List<Pair<String, Do
     val mx = items.mapNotNull { it.second }.maxOrNull() ?: 0.0
     val best = items.filter { it.second != null && it.second!! > 0 }.minByOrNull { it.second!! }?.first
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         items.forEach { (name, v) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(name, modifier = Modifier.width(92.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
