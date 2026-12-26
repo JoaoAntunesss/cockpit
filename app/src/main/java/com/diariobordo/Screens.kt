@@ -370,8 +370,8 @@ private fun Hero(v: Vehicle, avg: Double?, monthSpend: Double, perKm: Double?, o
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HeroStat(t("Quilómetros", "Kilometres"), fint(kmAnim.value.toInt()), Modifier.weight(1f), edit = true, onClick = onKm)
-            HeroStat(t("Este mês", "This month"), eur(shownSpend.toDouble()), Modifier.weight(1f))
-            HeroStat(t("Por km", "Per km"), perKm?.let { fmt(it, 2) + " €" } ?: "—", Modifier.weight(1f))
+            HeroStat(t("Gasto este mês", "This month"), eur(shownSpend.toDouble()), Modifier.weight(1f))
+            HeroStat(t("Por km, 3 meses", "Per km, 3 months"), perKm?.let { fmt(it, 2) + " €" } ?: "—", Modifier.weight(1f))
         }
     }
 }
