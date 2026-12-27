@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -85,6 +86,12 @@ private fun SectionTitle(text: String, action: String? = null, onAction: () -> U
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun chipColors() = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+)
+
 /** Título de uma página, igual em todos os separadores. */
 @Composable
 internal fun ScreenTitle(title: String, sub: String) {
@@ -131,8 +138,8 @@ private fun Row3(icon: ImageVector, title: String, sub: String, value: String, t
         supportingContent = { Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
-                Text(value, fontWeight = FontWeight.SemiBold)
-                if (tag != null) Text(tag, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                if (tag != null) Text(tag, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -488,10 +495,14 @@ private fun Plate(text: String, onClick: () -> Unit = {}) {
 }
 
 @Composable
-private fun levelColor(l: Level): Color = when (l) {
-    Level.OK -> Color(0xFF2FD05A)
-    Level.SOON -> Color(0xFFFAB219)
-    Level.LATE -> Color(0xFFFF5C5C)
+private fun levelColor(l: Level): Color {
+    // no tema claro, os mesmos sinais em tons mais escuros, para se lerem sobre branco
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    return when (l) {
+        Level.OK -> if (light) Color(0xFF14792F) else Color(0xFF2FD05A)
+        Level.SOON -> if (light) Color(0xFF8F5600) else Color(0xFFFAB219)
+        Level.LATE -> if (light) Color(0xFFC2272D) else Color(0xFFFF5C5C)
+    }
 }
 
 @Composable
@@ -512,15 +523,13 @@ private fun ReminderBlock(r: Reminder, carKm: Int, a: Actions?, est: Double? = n
         Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))) {
             Box(Modifier.fillMaxWidth(i.progress.coerceIn(0.0, 1.0).toFloat()).fillMaxHeight().clip(CircleShape).background(c))
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(i.text, style = MaterialTheme.typography.bodyMedium)
-                if (est != null) Text(t("Custo estimado: ~${eur(est)}", "Estimated cost: ~${eur(est)}"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (a != null) {
-                TextButton(onClick = { a.remDone(r) }) { Text(tr("Feito agora")) }
-                TextButton(onClick = { a.remEdit(r) }) { Text(tr("Editar")) }
-            }
+        Text(
+            i.text + if (est != null) t(", custo estimado ~${eur(est)}", ", estimated cost ~${eur(est)}") else "",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (a != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = { a.remDone(r) }, modifier = Modifier.heightIn(min = 44.dp)) { Text(tr("Feito agora")) }
+            TextButton(onClick = { a.remEdit(r) }, modifier = Modifier.heightIn(min = 44.dp)) { Text(tr("Editar")) }
         }
     }
 }
@@ -874,9 +883,9 @@ fun CostsScreen(d: CarData, pad: PaddingValues, openYear: () -> Unit, delExp: (E
     ) {
         item { ScreenTitle(tr("Gastos"), d.vehicle.name) }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(3, 6, 12).forEach { p ->
-                    FilterChip(selected = period == p, onClick = { period = p }, label = { Text(t("$p meses", "$p months")) }, modifier = Modifier.height(40.dp))
+                    FilterChip(selected = period == p, onClick = { period = p }, label = { Text(t("$p meses", "$p months"), maxLines = 1, softWrap = false) }, colors = chipColors(), modifier = Modifier.heightIn(min = 40.dp))
                 }
             }
         }
