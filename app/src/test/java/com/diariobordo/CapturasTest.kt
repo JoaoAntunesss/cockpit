@@ -53,11 +53,13 @@ class CapturasTest {
             r.onAllNodes(isRoot()).onFirst().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(centerX, height * .75f), androidx.compose.ui.geometry.Offset(centerX, height * .15f), 300) }; passa(); foto("$nome-2-inicio-baixo")
             if (tudo) for ((i, s) in listOf("Abastecer", "Oficina", "Gastos", "Parque", "Cartões").withIndex()) {
                 r.onAllNodesWithText(s).onLast().performClick(); passa(); foto("$nome-${i + 3}-${s.lowercase().take(4)}")
+                if (i < 3) { sobe(); foto("$nome-${i + 3}-${s.lowercase().take(4)}-b"); sobe(); foto("$nome-${i + 3}-${s.lowercase().take(4)}-c") }
             }
         }
     }
+    private fun sobe() { r.onAllNodes(isRoot()).onFirst().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(centerX, height * .75f), androidx.compose.ui.geometry.Offset(centerX, height * .15f), 300) }; passa() }
     @Test fun bmw() = percurso("bmw", "bmw")
     @Test fun vazio() = percurso("vazio", "peugeot", cheio = false, tudo = false)
-    @Test fun claro() = percurso("claro", "renault", claro = true, tudo = false)
-    @Test @Config(qualifiers = "pt-rPT-w360dp-h640dp-normal-long-notround-any-320dpi-keyshidden-nonav", fontScale = 1.3f) fun pequeno() = percurso("pequeno", "seat", tudo = false)
+    @Test fun claro() = percurso("claro", "renault", claro = true)
+    @Test @Config(qualifiers = "pt-rPT-w360dp-h640dp-normal-long-notround-any-320dpi-keyshidden-nonav", fontScale = 1.3f) fun pequeno() = percurso("pequeno", "seat")
 }
