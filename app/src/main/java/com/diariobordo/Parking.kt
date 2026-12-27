@@ -247,7 +247,7 @@ fun ParkScreen(car: Vehicle, pad: PaddingValues) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(t("Todos", "All"), t("Grátis", "Free"), t("Garagem", "Garage")).forEachIndexed { i, l ->
-                    FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(l) })
+                    FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(l, maxLines = 1) }, colors = chipColors(), modifier = Modifier.heightIn(min = 40.dp))
                 }
             }
         }
