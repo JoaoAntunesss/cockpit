@@ -35,11 +35,11 @@ fun KmCard(est: Int, current: Int, onYes: () -> Unit, onFix: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("Quilómetros estimados", "Estimated kilometres"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("~${fint(est)} km", fontSize = 28.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+            Text("~${fint(est)} km", fontSize = 28.sp, fontWeight = FontWeight.Bold, fontFamily = Barlow, color = MaterialTheme.colorScheme.primary)
             Text(
                 t("Pelo teu ritmo, o carro já deve ir nos ${fint(est)} km. O último valor que tenho é ${fint(current)} km. Os avisos já usam a estimativa. Está certo?", "At your pace the car should be around ${fint(est)} km by now. The last value I have is ${fint(current)} km. Alerts already use the estimate. Is that right?"),
                 style = MaterialTheme.typography.bodyMedium,
@@ -267,7 +267,7 @@ private fun CompareBars(title: String, unit: String, items: List<Pair<String, Do
     val mx = items.mapNotNull { it.second }.maxOrNull() ?: 0.0
     val best = items.filter { it.second != null && it.second!! > 0 }.minByOrNull { it.second!! }?.first
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         items.forEach { (name, v) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(name, modifier = Modifier.width(92.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
@@ -280,7 +280,7 @@ private fun CompareBars(title: String, unit: String, items: List<Pair<String, Do
                     }
                 }
                 Text(
-                    if (v == null) "—" else fmt(v, digits) + unit, fontFamily = FontFamily.Monospace, fontSize = 12.sp,
+                    if (v == null) "—" else fmt(v, digits) + unit, fontFamily = Barlow, fontSize = 12.sp,
                     textAlign = TextAlign.End, modifier = Modifier.width(92.dp),
                 )
             }

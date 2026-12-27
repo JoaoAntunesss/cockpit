@@ -26,6 +26,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,15 +43,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-enum class Tab(val label: String, val icon: ImageVector, val fab: String) {
-    HOME("Início", Icons.Filled.Home, "Registar"),
-    FUEL("Combustível", Icons.Filled.LocalGasStation, "Abastecer"),
-    MAINT("Manutenção", Icons.Filled.Build, "Intervenção"),
-    COSTS("Gastos", Icons.Filled.BarChart, "Despesa"),
-    PARK("Parque", Icons.Filled.LocalParking, "Parque"),
-    CARDS("Cartões", Icons.Filled.CreditCard, "Novo cartão"),
+enum class Tab(val label: String, val icon: ImageVector, val fab: String, val short: String, val shortEn: String) {
+    HOME("Início", Icons.Filled.Home, "Registar", "Início", "Home"),
+    FUEL("Combustível", Icons.Filled.LocalGasStation, "Abastecer", "Abastecer", "Fuel"),
+    MAINT("Manutenção", Icons.Filled.Build, "Intervenção", "Oficina", "Service"),
+    COSTS("Gastos", Icons.Filled.BarChart, "Despesa", "Gastos", "Costs"),
+    PARK("Parque", Icons.Filled.LocalParking, "Parque", "Parque", "Parking"),
+    CARDS("Cartões", Icons.Filled.CreditCard, "Novo cartão", "Cartões", "Cards"),
 }
 
 sealed interface Dlg {
@@ -272,9 +274,6 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
                     actions = {
                         IconButton(onClick = { vm.loadCompare(); dlg = Dlg.Comm }) { Icon(Icons.Filled.Groups, t("Comunidade", "Community")) }
                         if (d != null) IconButton(onClick = { evMode = isEv(d.vehicle.fuelType) || isPhev(d.vehicle.fuelType); dlg = Dlg.MapD }) { Icon(Icons.Filled.Map, tr("Mapa")) }
-                        IconButton(onClick = { dlg = Dlg.Account }) {
-                            Icon(if (acc.email != null) Icons.Filled.CloudDone else Icons.Filled.AccountCircle, tr("Conta e nuvem"))
-                        }
                         var menu by remember { mutableStateOf(false) }
                         Box {
                             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("Mais")) }
@@ -288,6 +287,10 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
                                     onClick = { menu = false; vm.loadCompare(); dlg = Dlg.Compare },
                                 )
                                 DropdownMenuItem(
+                                    text = { Text(tr("Conta e nuvem")) }, leadingIcon = { Icon(if (acc.email != null) Icons.Filled.CloudDone else Icons.Filled.AccountCircle, null) },
+                                    onClick = { menu = false; dlg = Dlg.Account },
+                                )
+                                DropdownMenuItem(
                                     text = { Text(tr("Definições e exportar")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
                                     onClick = { menu = false; dlg = Dlg.Settings },
                                 )
@@ -297,9 +300,25 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
                 )
             },
             bottomBar = {
-                if (d != null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(selected = tab == t, onClick = { tab = t }, icon = { Icon(t.icon, null) }, label = { Text(tr(t.label), maxLines = 1) }, alwaysShowLabel = false)
+                if (d != null) Row(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).navigationBarsPadding().padding(horizontal = 4.dp),
+                ) {
+                    val size = with(androidx.compose.ui.platform.LocalDensity.current) { 11.5.dp.toSp() }
+                    Tab.entries.forEach { tb ->
+                        val on = tab == tb
+                        val tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        Column(
+                            Modifier.weight(1f).height(66.dp).clip(RoundedCornerShape(14.dp))
+                                .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { tab = tb },
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                        ) {
+                            Box(
+                                Modifier.size(46.dp, 30.dp).clip(RoundedCornerShape(15.dp)).background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(tb.icon, null, Modifier.size(23.dp), tint = tint) }
+                            Spacer(Modifier.height(4.dp))
+                            Text(t(tb.short, tb.shortEn), color = if (on) MaterialTheme.colorScheme.onSurface else tint, maxLines = 1, softWrap = false, fontSize = size, lineHeight = size, letterSpacing = 0.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
+                        }
                     }
                 }
             },
@@ -434,7 +453,7 @@ private fun fuelNote(f: Fueling, prev: List<Fueling>, type: String): String? {
     val base = t("Guardado · ", "Saved · ") + fmt(cons) + " " + consUnit(type) + " km"
     val avg = before.avg ?: return base
     return when {
-        cons < avg * 0.97 -> base + t(" · melhor que a tua média 🎉", " · better than your average 🎉")
+        cons < avg * 0.97 -> base + t(" · melhor que a tua média", " · better than your average")
         cons > avg * 1.08 -> base + t(" · acima da tua média", " · above your average")
         else -> base + t(" · na tua média", " · right on your average")
     }

@@ -51,7 +51,7 @@ fun TiresSheet(car: Vehicle, tires: List<Tire>, onNew: () -> Unit, onEdit: (Tire
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable { onEdit(x) },
+                        shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().clickable { onEdit(x) },
                     ) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {

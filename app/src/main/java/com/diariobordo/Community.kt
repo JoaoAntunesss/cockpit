@@ -245,7 +245,7 @@ fun kmText(c: PubCar): String =
 @Composable
 private fun PublicCars(p: PubProfile) {
     p.cars.forEach { c ->
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 val b = Brand.of(c.brand)
                 BrandMark(b, 44.dp, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
@@ -254,7 +254,7 @@ private fun PublicCars(p: PubProfile) {
                     Text(listOf(if (c.year > 0) c.year.toString() else "", c.fuel).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(kmText(c), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(kmText(c), fontFamily = Barlow, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     if (c.avg > 0) Text(fmt(c.avg) + " L/100 km", style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -340,7 +340,7 @@ fun CommunitySheet(cars: List<CarSummary>, signedIn: Boolean, onAccount: () -> U
                     chatList.forEach { c ->
                         Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                            shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable { chat = c; screen = "chat" },
+                            shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().clickable { chat = c; screen = "chat" },
                         ) { Text("@${c.nick}", Modifier.padding(16.dp), fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -357,7 +357,7 @@ fun CommunitySheet(cars: List<CarSummary>, signedIn: Boolean, onAccount: () -> U
                 else -> {
                     Text(t("Comunidade", "Community"), style = MaterialTheme.typography.headlineSmall)
                     if (me == null) {
-                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(14.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(20.dp)) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(t("Cria o teu perfil para apareceres aqui. Escolhes um nickname e que carros mostras. Só se vê o que quiseres: marca, modelo, ano, combustível, km e consumo médio.", "Create your profile to appear here. You pick a nickname and which cars to show. Only what you choose is visible: brand, model, year, fuel, km and average consumption."))
                                 Button(onClick = { screen = "edit" }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(t("Criar perfil", "Create profile")) }
@@ -387,7 +387,7 @@ fun CommunitySheet(cars: List<CarSummary>, signedIn: Boolean, onAccount: () -> U
                         items(users, key = { it.uid }) { u ->
                             Card(
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(20.dp),
                                 modifier = Modifier.fillMaxWidth().clickable { viewing = u; screen = "view" },
                             ) {
                                 Column(Modifier.padding(14.dp)) {
@@ -433,7 +433,7 @@ private fun ProfileEditor(cars: List<CarSummary>, me: PubProfile?, onCancel: () 
         )
         Text(t("Carros que queres mostrar", "Cars you want to show"), fontWeight = FontWeight.SemiBold)
         cars.forEach { c ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(14.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -524,7 +524,7 @@ private fun InboxScreen(pending: List<Community.Req>, me: PubProfile?, onBack: (
     }
     if (pending.isEmpty()) Text(t("Não tens pedidos novos.", "You have no new requests."), color = MaterialTheme.colorScheme.onSurfaceVariant)
     pending.forEach { r ->
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("@${r.nick}", fontWeight = FontWeight.Bold)
                 Text(t("quer falar contigo.", "wants to talk to you."), style = MaterialTheme.typography.bodySmall)
@@ -585,7 +585,7 @@ private fun ChatScreen(c: Community.ChatRef, onBack: () -> Unit) {
             val mine = m.from == me
             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) { Text(m.text, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
             }
@@ -665,7 +665,7 @@ private fun AdminScreen(onBack: () -> Unit) {
         err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (!busy && list.isEmpty() && err == null) Text(t("Sem denúncias.", "No reports."), color = MaterialTheme.colorScheme.onSurfaceVariant)
         list.forEach { r ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(14.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("@${nicks[r.about] ?: "?"}  ←  @${nicks[r.by] ?: "?"}", fontWeight = FontWeight.Bold)
                     Text(r.reason, style = MaterialTheme.typography.bodyMedium)

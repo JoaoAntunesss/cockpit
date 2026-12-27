@@ -26,7 +26,7 @@ fun TripCard(d: CarData, avg: Double?, pricePaid: Double?, prices: PricesState) 
         onClick = { open = true },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(Icons.Filled.Route, null, tint = MaterialTheme.colorScheme.primary)
