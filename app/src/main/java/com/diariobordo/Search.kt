@@ -26,7 +26,7 @@ fun SearchBar(value: String, onChange: (String) -> Unit, modifier: Modifier = Mo
     OutlinedTextField(
         value = value, onValueChange = onChange, modifier = modifier.fillMaxWidth(), singleLine = true,
         shape = RoundedCornerShape(14.dp),
-        placeholder = { Text(t("Procurar (posto, oficina, mês, ano...)", "Search (station, shop, month, year...)")) },
+        placeholder = { Text(t("Procurar por posto, mês, ano", "Search station, month, year"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Filled.Search, null) },
         trailingIcon = { if (value.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Close, t("Limpar", "Clear")) } },
     )

@@ -193,15 +193,16 @@ fun ParkScreen(car: Vehicle, pad: PaddingValues) {
 
     val shown = lots.filter { when (filter) { 1 -> it.fee == false; 2 -> isGarage(it); else -> true } }.take(40)
     val card = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp, pad.calculateTopPadding() + 4.dp, 16.dp, pad.calculateBottomPadding() + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item { ScreenTitle(t("Parque", "Parking"), t("Onde deixaste o carro e parques perto de ti", "Where you left the car and car parks near you")) }
         item {
             Card(colors = card, border = border, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.Filled.LocalParking, null, tint = MaterialTheme.colorScheme.primary)
                         Text(t("Onde deixei o carro", "Where I parked"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -221,14 +222,13 @@ fun ParkScreen(car: Vehicle, pad: PaddingValues) {
                             singleLine = true, modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Button(onClick = { saveHere() }, modifier = Modifier.weight(1f).height(48.dp)) {
-                            Text(if (s == null) t("Guardar aqui", "Save here") else t("Atualizar local", "Update spot"))
-                        }
-                        if (s != null) OutlinedButton(
-                            onClick = { nav = Triple(s.lat, s.lng, t("O teu carro", "Your car")) },
-                            modifier = Modifier.weight(1f).height(48.dp),
-                        ) { Icon(Icons.Filled.DirectionsWalk, null); Spacer(Modifier.width(6.dp)); Text(t("Levar-me ao carro", "Take me to the car")) }
+                    // com o carro guardado, o que se quer é voltar a ele: esse passa a ser o botão principal
+                    if (s != null) Button(
+                        onClick = { nav = Triple(s.lat, s.lng, t("O teu carro", "Your car")) }, modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) { Icon(Icons.Filled.DirectionsWalk, null); Spacer(Modifier.width(8.dp)); Text(t("Levar-me ao carro", "Take me to the car")) }
+                    if (s != null) OutlinedButton(onClick = { saveHere() }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(t("Atualizar local", "Update spot")) }
+                    else Button(onClick = { saveHere() }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Icon(Icons.Filled.Place, null); Spacer(Modifier.width(8.dp)); Text(t("Guardar aqui", "Save here"))
                     }
                     if (s != null) TextButton(onClick = { ParkingStore.clear(ctx, car.id); spot = null; note = ""; msg = t("Local apagado.", "Spot cleared.") }) {
                         Text(t("Já apanhei o carro (apagar)", "Got the car (clear)"))
@@ -247,7 +247,7 @@ fun ParkScreen(car: Vehicle, pad: PaddingValues) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(t("Todos", "All"), t("Grátis", "Free"), t("Garagem", "Garage")).forEachIndexed { i, l ->
-                    FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(l) })
+                    FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(l, maxLines = 1) }, colors = chipColors(), modifier = Modifier.heightIn(min = 40.dp))
                 }
             }
         }
@@ -301,9 +301,9 @@ fun ParkScreen(car: Vehicle, pad: PaddingValues) {
 
 @Composable
 private fun ParkMsg(text: String, action: String, onAction: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text, style = MaterialTheme.typography.bodyMedium)
-        FilledTonalButton(onClick = onAction) { Text(action) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FilledTonalButton(onClick = onAction, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(action) }
     }
 }
 

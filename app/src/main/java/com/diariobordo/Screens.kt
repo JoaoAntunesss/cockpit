@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -85,6 +86,40 @@ private fun SectionTitle(text: String, action: String? = null, onAction: () -> U
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun chipColors() = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+)
+
+/** Título de uma página, igual em todos os separadores. */
+@Composable
+internal fun ScreenTitle(title: String, sub: String) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Linha que abre outra coisa: ícone, nome, o que lá está e uma seta. */
+@Composable
+internal fun LinkRow(icon: ImageVector, title: String, sub: String, open: Boolean? = null, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        IconBadge(icon)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(
+            if (open == null) Icons.Filled.ChevronRight else if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun IconBadge(icon: ImageVector) {
     Box(
@@ -103,8 +138,8 @@ private fun Row3(icon: ImageVector, title: String, sub: String, value: String, t
         supportingContent = { Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
-                Text(value, fontWeight = FontWeight.SemiBold)
-                if (tag != null) Text(tag, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                if (tag != null) Text(tag, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -460,10 +495,14 @@ private fun Plate(text: String, onClick: () -> Unit = {}) {
 }
 
 @Composable
-private fun levelColor(l: Level): Color = when (l) {
-    Level.OK -> Color(0xFF2FD05A)
-    Level.SOON -> Color(0xFFFAB219)
-    Level.LATE -> Color(0xFFFF5C5C)
+private fun levelColor(l: Level): Color {
+    // no tema claro, os mesmos sinais em tons mais escuros, para se lerem sobre branco
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    return when (l) {
+        Level.OK -> if (light) Color(0xFF14792F) else Color(0xFF2FD05A)
+        Level.SOON -> if (light) Color(0xFF8F5600) else Color(0xFFFAB219)
+        Level.LATE -> if (light) Color(0xFFC2272D) else Color(0xFFFF5C5C)
+    }
 }
 
 @Composable
@@ -478,36 +517,19 @@ private fun ReminderBlock(r: Reminder, carKm: Int, a: Actions?, est: Double? = n
             Spacer(Modifier.width(6.dp))
             Text(
                 when (i.level) { Level.OK -> t("Em dia", "On time"); Level.SOON -> t("Em breve", "Soon"); Level.LATE -> t("Atrasado", "Overdue") },
-                color = c, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.2.sp,
+                color = c, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge,
             )
         }
-        SegBar(i.progress.coerceIn(0.0, 1.0).toFloat(), c, Modifier.fillMaxWidth().height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(i.text, style = MaterialTheme.typography.bodySmall, fontFamily = Barlow)
-                if (est != null) Text(t("Custo estimado: ~${eur(est)}", "Estimated cost: ~${eur(est)}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (a != null) {
-                TextButton(onClick = { a.remDone(r) }) { Text(tr("Feito agora")) }
-                TextButton(onClick = { a.remEdit(r) }) { Text(tr("Editar")) }
-            }
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))) {
+            Box(Modifier.fillMaxWidth(i.progress.coerceIn(0.0, 1.0).toFloat()).fillMaxHeight().clip(CircleShape).background(c))
         }
-    }
-}
-
-/** Barra de segmentos LED. */
-@Composable
-private fun SegBar(progress: Float, color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val n = 24
-        val gap = 3f
-        val w = (size.width - gap * (n - 1)) / n
-        val lit = Math.round(progress * n)
-        for (k in 0 until n) {
-            val x = k * (w + gap)
-            val on = k < lit
-            if (on) drawRect(color.copy(alpha = 0.22f), Offset(x - 1f, -1f), Size(w + 2f, size.height + 2f))
-            drawRect(if (on) color else Color.White.copy(alpha = 0.08f), Offset(x, 0f), Size(w, size.height))
+        Text(
+            i.text + if (est != null) t(", custo estimado ~${eur(est)}", ", estimated cost ~${eur(est)}") else "",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (a != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = { a.remDone(r) }, modifier = Modifier.heightIn(min = 44.dp)) { Text(tr("Feito agora")) }
+            TextButton(onClick = { a.remEdit(r) }, modifier = Modifier.heightIn(min = 44.dp)) { Text(tr("Editar")) }
         }
     }
 }
@@ -524,41 +546,43 @@ fun FuelScreen(d: CarData, a: Actions, pad: PaddingValues, prices: PricesState, 
         verticalArrangement = Gap,
     ) {
         item {
-            Text(t("Abastecer", "Fuel"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(if (isEv(d.vehicle.fuelType)) "${d.vehicle.name} · " + t("bateria de ${d.vehicle.tankL} kWh", "${d.vehicle.tankL} kWh battery") else "${d.vehicle.name} · depósito de ${d.vehicle.tankL} L", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ScreenTitle(t("Abastecer", "Fuel"), if (isEv(d.vehicle.fuelType)) "${d.vehicle.name} · " + t("bateria de ${d.vehicle.tankL} kWh", "${d.vehicle.tankL} kWh battery") else "${d.vehicle.name} · " + t("depósito de ${d.vehicle.tankL} L", "${d.vehicle.tankL} L tank"))
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!isEv(d.vehicle.fuelType)) PriceCard(d.vehicle.fuelType, prices, onRefresh, a.nearby)
                 if (isEv(d.vehicle.fuelType) || isPhev(d.vehicle.fuelType)) ChargerCard(a.nearbyEv)
-                TripCard(d, st.avg, st.pricePerL, prices)
             }
         }
         if (d.fuelings.isEmpty()) {
+            item { TripCard(d, st.avg, st.pricePerL, prices) }
             item { Empty(Icons.Filled.LocalGasStation, tr("Ainda sem abastecimentos. Regista o primeiro e o consumo aparece depois de uns 200 km."), tr("Registar abastecimento")) { a.create("fuel") } }
             return@LazyColumn
         }
         item {
-            val tp = st.trendPct
-            if (tp != null) {
-                val worse = tp > 3
-                val better = tp < -3
-                Text(
-                    when {
-                        worse -> t("▲ Estás a gastar ${fmt(tp, 0)}% mais do que antes.", "▲ You are using ${fmt(tp, 0)}% more than before.")
-                        better -> t("▼ Estás a gastar ${fmt(-tp, 0)}% menos do que antes.", "▼ You are using ${fmt(-tp, 0)}% less than before.")
-                        else -> tr("● O consumo mantém-se estável.")
-                    },
-                    fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    color = if (worse) Color(0xFFFF6B6B) else if (better) Color(0xFF4ADE80) else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tile(tr("Consumo médio"), st.avg?.let { fmt(it) + " " + consUnit(d.vehicle.fuelType) } ?: t("sem dados", "no data"), Modifier.weight(1f))
-                Tile(tr("Preço médio"), st.pricePerL?.let { fmt(it, 3) + " €/" + qtyUnit(d.vehicle.fuelType) } ?: t("sem dados", "no data"), Modifier.weight(1f))
-                Tile(tr("Último"), dateLabel(d.fuelings.first().date), Modifier.weight(1f))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HeroStat(tr("Consumo médio"), st.avg?.let { fmt(it) + " " + consUnit(d.vehicle.fuelType) } ?: t("sem dados", "no data"), Modifier.weight(1.45f))
+                    HeroStat(tr("Preço médio"), st.pricePerL?.let { fmt(it, 3) + " €" } ?: t("sem dados", "no data"), Modifier.weight(1f))
+                    HeroStat(tr("Último"), dateLabel(d.fuelings.first().date), Modifier.weight(1f))
+                }
+                val tp = st.trendPct
+                if (tp != null) {
+                    val worse = tp > 3
+                    val better = tp < -3
+                    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val c = if (worse) levelColor(Level.LATE) else if (better) levelColor(Level.OK) else MaterialTheme.colorScheme.onSurfaceVariant
+                        Icon(if (worse) Icons.Filled.ArrowUpward else if (better) Icons.Filled.ArrowDownward else Icons.Filled.Check, null, Modifier.size(18.dp), tint = c)
+                        Text(
+                            when {
+                                worse -> t("Estás a gastar ${fmt(tp, 0)}% mais do que antes.", "You are using ${fmt(tp, 0)}% more than before.")
+                                better -> t("Estás a gastar ${fmt(-tp, 0)}% menos do que antes.", "You are using ${fmt(-tp, 0)}% less than before.")
+                                else -> t("O consumo mantém-se estável.", "Consumption is steady.")
+                            },
+                            color = c, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
             }
         }
         if (isPhev(d.vehicle.fuelType)) item {
@@ -580,6 +604,7 @@ fun FuelScreen(d: CarData, a: Actions, pad: PaddingValues, prices: PricesState, 
                 }
             }
         }
+        item { TripCard(d, st.avg, st.pricePerL, prices) }
         item { SectionTitle(tr("Histórico")) }
         if (d.fuelings.size >= 5) item { SearchBar(q, { q = it }) }
         item {
@@ -599,8 +624,8 @@ fun FuelScreen(d: CarData, a: Actions, pad: PaddingValues, prices: PricesState, 
                             "${dateLabel(e.date)} · ${fint(e.km)} km" + if (e.station.isNotBlank()) " · ${e.station}" else "",
                             eur(e.total),
                             tag = when {
-                                e.electric -> "⚡"
-                                r?.cons != null -> (if (high) "⚠ " else "") + fmt(r.cons) + " " + consUnit(d.vehicle.fuelType)
+                                e.electric -> t("carga", "charge")
+                                r?.cons != null -> (if (high) t("alto, ", "high, ") else "") + fmt(r.cons) + " " + consUnit(d.vehicle.fuelType)
                                 e.full -> tr("referência")
                                 else -> "parcial"
                             },
@@ -676,7 +701,9 @@ private fun PriceCard(fuelType: String, ps: PricesState, onRefresh: () -> Unit, 
     val ctx = LocalContext.current
     val mine = (UiPrefs.fav.takeIf { f -> ps.map[f]?.let { isRoadFuel(it) } == true } ?: FuelPrices.slugFor(fuelType)) ?: ""
     val led = ledColor().let { if (it == Color.Unspecified) MaterialTheme.colorScheme.primary else it }
-    val rows = ps.map.values.filter { isRoadFuel(it) }.sortedBy { fuelOrder(it) }.take(6)
+    val all = ps.map.values.filter { isRoadFuel(it) }.sortedBy { fuelOrder(it) }.take(6)
+    var open by rememberSaveable { mutableStateOf(false) }
+    val rows = if (open || all.none { it.slug == mine }) all else all.filter { it.slug == mine }
     val frame = Color(0xFF2A2D33)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFF050506))
@@ -685,8 +712,8 @@ private fun PriceCard(fuelType: String, ps: PricesState, onRefresh: () -> Unit, 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                tr("Preços médios em Portugal"), color = Color.White.copy(alpha = 0.7f),
-                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
+                tr("Preços médios em Portugal"), color = Color.White.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
             if (ps.loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = led)
@@ -705,10 +732,10 @@ private fun PriceCard(fuelType: String, ps: PricesState, onRefresh: () -> Unit, 
             val txt = fmt(f.avg, 3)
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                    .clickable { UiPrefs.setFav(ctx, f.slug) }
+                    .clickable(onClickLabel = t("Escolher", "Choose")) { UiPrefs.setFav(ctx, f.slug) }
                     .background(if (isMine) Color.White.copy(alpha = 0.07f) else Color.Transparent)
-                    .border(1.dp, if (isMine) led.copy(alpha = 0.7f) else frame, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .border(1.dp, if (isMine && open) led.copy(alpha = 0.7f) else frame, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -718,10 +745,9 @@ private fun PriceCard(fuelType: String, ps: PricesState, onRefresh: () -> Unit, 
                     Text(letter, color = onColor(tint), fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
                 }
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text(fuelLabel(f), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(fuelLabel(f), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        if (isMine) tr("O teu combustível") else "${fmt(f.min, 3)} – ${fmt(f.max, 3)}",
-                        color = if (isMine) led else Color.White.copy(alpha = 0.45f), fontSize = 10.sp, letterSpacing = 0.8.sp,
+                        "${fmt(f.min, 3)} a ${fmt(f.max, 3)}", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall, maxLines = 1,
                     )
                 }
                 Row(verticalAlignment = Alignment.Top) {
@@ -731,29 +757,23 @@ private fun PriceCard(fuelType: String, ps: PricesState, onRefresh: () -> Unit, 
                 }
             }
         }
-        if (rows.isNotEmpty()) Text(tr("Toca num combustível para o escolher"), color = Color.White.copy(alpha = 0.45f), style = MaterialTheme.typography.bodySmall)
+        if (open && rows.isNotEmpty()) Text(tr("Toca num combustível para o escolher"), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
         rows.firstOrNull()?.let {
             Text(
-                t("€/L · atualizado a ${it.date}", "€/L · updated ${it.date}") + if (ps.error) tr(" (sem rede, valor guardado)") else "",
-                color = Color.White.copy(alpha = 0.45f), style = MaterialTheme.typography.bodySmall,
+                t("Euros por litro, atualizado a ${it.date}", "Euros per litre, updated ${it.date}") + if (ps.error) tr(" (sem rede, valor guardado)") else "",
+                color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall,
             )
         }
-        FilledTonalButton(onClick = onNearby, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onNearby, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(50.dp)) {
             Icon(Icons.Filled.Place, null); Spacer(Modifier.width(8.dp)); Text(tr("Postos perto de mim"))
         }
-    }
-}
-
-@Composable
-private fun Tile(label: String, value: String, modifier: Modifier) {
-    Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(12.dp, 12.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        Text(
-            value, fontWeight = FontWeight.SemiBold, fontSize = if (value.length > 9) 16.sp else 19.sp, fontFamily = Barlow,
-            color = MaterialTheme.colorScheme.onSurface, maxLines = if (value.length > 12) 2 else 1, overflow = TextOverflow.Ellipsis,
-        )
+        if (all.size > 1 && all.any { it.slug == mine }) TextButton(
+            onClick = { open = !open }, modifier = Modifier.fillMaxWidth().height(48.dp),
+            colors = ButtonDefaults.textButtonColors(contentColor = Color.White.copy(alpha = 0.85f)),
+        ) {
+            Text(if (open) t("Mostrar só o meu combustível", "Show only my fuel") else t("Ver ou trocar de combustível", "See or change fuel"))
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
+        }
     }
 }
 
@@ -770,28 +790,29 @@ fun MaintScreen(d: CarData, a: Actions, pad: PaddingValues) {
         contentPadding = PaddingValues(16.dp, pad.calculateTopPadding() + 4.dp, 16.dp, pad.calculateBottomPadding() + 96.dp),
         verticalArrangement = Gap,
     ) {
+        item { ScreenTitle(t("Oficina", "Service"), "${d.vehicle.name} · ${fint(d.vehicle.km)} km") }
+        item { SectionTitle(tr("Avisos de manutenção"), tr("Novo aviso")) { a.remNew() } }
         item {
-            Text(t("Oficina", "Service"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("${d.vehicle.name} · ${fint(d.vehicle.km)} km", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (rems.isEmpty()) Empty(Icons.Filled.Build, tr("Sem avisos. Cria um para saberes quando mudar o óleo, os filtros ou a correia."), tr("Criar aviso")) { a.remNew() }
+            else Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    rems.forEachIndexed { n, r ->
+                        if (n > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                        ReminderBlock(r, curKm, a, serviceEstimate(d.services, r.category))
+                    }
+                }
+            }
         }
         item { SectionTitle(tr("Documentos e prazos"), tr("Novo")) { a.doc(null) } }
         item {
             if (d.docs.isEmpty()) Empty(Icons.Filled.Shield, tr("Guarda aqui o seguro, a inspeção e o IUC com a data de validade e um print. A app avisa-te antes de acabar."), tr("Adicionar documento")) { a.doc(null) }
             else Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) { DocRows(d.docs, a) }
         }
-        item { IucCard(d.vehicle) { a.doc(null) } }
         item {
-            OutlinedButton(onClick = a.tires, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Icon(Icons.Filled.TireRepair, null); Spacer(Modifier.width(8.dp)); Text(t("Pneus", "Tyres"))
-            }
-        }
-        item { SectionTitle(tr("Avisos de manutenção"), tr("Novo aviso")) { a.remNew() } }
-        item {
-            if (rems.isEmpty()) Empty(Icons.Filled.Build, tr("Sem avisos. Cria um para saberes quando mudar o óleo, os filtros ou a correia."), tr("Criar aviso")) { a.remNew() }
-            else Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    rems.forEach { ReminderBlock(it, curKm, a, serviceEstimate(d.services, it.category)) }
-                }
+            Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                LinkRow(Icons.Filled.TireRepair, t("Pneus", "Tyres"), t("Km de cada jogo, idade e rotação", "Km of each set, age and rotation"), onClick = a.tires)
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                IucCard(d.vehicle) { a.doc(null) }
             }
         }
         item { SectionTitle(tr("Diário de intervenções")) }
@@ -826,7 +847,7 @@ private fun OwnershipCard(d: CarData) {
     val kmDone = if (v.purchaseKm > 0) v.km - v.purchaseKm else 0
     Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("Custo real do carro", "True cost of ownership"), style = MaterialTheme.typography.titleSmall)
+            Text(t("Custo real do carro", "True cost of ownership"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             fun row(k: String, vv: String) = k to vv
             listOf(
                 row(t("Gasto registado (tudo)", "Logged spending (all time)"), eur(spent)),
@@ -860,44 +881,46 @@ fun CostsScreen(d: CarData, pad: PaddingValues, openYear: () -> Unit, delExp: (E
         contentPadding = PaddingValues(16.dp, pad.calculateTopPadding() + 4.dp, 16.dp, pad.calculateBottomPadding() + 96.dp),
         verticalArrangement = Gap,
     ) {
+        item { ScreenTitle(tr("Gastos"), d.vehicle.name) }
         item {
-            Text(tr("Gastos"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(d.vehicle.name, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(3, 6, 12).forEach { p ->
-                    FilterChip(selected = period == p, onClick = { period = p }, label = { Text(t("$p meses", "$p months")) })
+                    FilterChip(selected = period == p, onClick = { period = p }, label = { Text(t("$p meses", "$p months"), maxLines = 1, softWrap = false) }, colors = chipColors(), modifier = Modifier.heightIn(min = 40.dp))
                 }
             }
         }
-        item {
-            OutlinedButton(onClick = openYear, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Icon(Icons.Filled.Celebration, null); Spacer(Modifier.width(8.dp)); Text(t("Resumo do ano", "Year in review"))
+        if (total <= 0) {
+            item { Empty(Icons.Filled.BarChart, tr("Sem gastos neste período. Regista abastecimentos, intervenções e despesas para veres o resumo.")) }
+        } else {
+            item {
+                Column {
+                    Text(eur(total), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(t("nos últimos $period meses, ${eur(total / period)} por mês", "in the last $period months, ${eur(total / period)} a month"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(12.dp).clip(CircleShape), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        listOf(fuel to colors.fuel, mech to colors.mech, fixed to colors.fixed).forEach { (v, c) -> if (v > 0) Box(Modifier.weight(v.toFloat()).fillMaxHeight().background(c)) }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LegendRow(colors.fuel, tr("Combustível"), fuel, total)
+                        LegendRow(colors.mech, t("Mecânica", "Mechanical"), mech, total)
+                        LegendRow(colors.fixed, t("Seguro, IUC e outras", "Insurance, tax and other"), fixed, total)
+                    }
+                    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HeroStat(tr("Custo por km"), if (span >= 50) fmt(total / span, 2) + " €" else t("sem dados", "no data"), Modifier.weight(1f))
+                        HeroStat(tr("Percorridos"), if (span > 0) fint(span) + " km" else t("sem dados", "no data"), Modifier.weight(1f))
+                    }
+                }
+            }
+            item { SectionTitle(tr("Por mês")) }
+            item {
+                Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) { CostBars(months, colors) }
+                }
             }
         }
         if (d.vehicle.purchasePrice > 0) item { OwnershipCard(d) }
-        if (total <= 0) {
-            item { Empty(Icons.Filled.BarChart, tr("Sem gastos neste período. Regista abastecimentos, intervenções e despesas para veres o resumo.")) }
-            return@LazyColumn
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tile(tr("Total"), eur(total), Modifier.weight(1f))
-                Tile(tr("Custo por km"), if (span >= 50) fmt(total / span, 3) + " €" else t("sem dados", "no data"), Modifier.weight(1f))
-                Tile(tr("Percorridos"), if (span > 0) fint(span) + " km" else t("sem dados", "no data"), Modifier.weight(1f))
-            }
-        }
-        item { SectionTitle(tr("Por mês")) }
         item {
             Card(colors = cardColors(), border = cardBorder(), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LegendRow(colors.fuel, tr("Combustível"), fuel, total)
-                    LegendRow(colors.mech, tr("Mecânica (peças e mão de obra)"), mech, total)
-                    LegendRow(colors.fixed, tr("Fixas e outras (seguro, IUC, inspeção…)"), fixed, total)
-                    Spacer(Modifier.height(4.dp))
-                    CostBars(months, colors)
-                }
+                LinkRow(Icons.Filled.CalendarMonth, t("Resumo do ano", "Year in review"), t("Km, gastos e consumo, para guardar ou partilhar", "Km, spending and consumption, to keep or share"), onClick = openYear)
             }
         }
         item { SectionTitle(tr("Despesas fixas")) }
@@ -915,9 +938,9 @@ fun CostsScreen(d: CarData, pad: PaddingValues, openYear: () -> Unit, delExp: (E
 private fun LegendRow(color: Color, label: String, value: Double, total: Double) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(color))
-        Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-        Text(eur(value), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-        Text("${fmt(value / total * 100, 0)}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(40.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(eur(value), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+        Text("${fmt(value / total * 100, 0)}%", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.width(44.dp))
     }
 }
 

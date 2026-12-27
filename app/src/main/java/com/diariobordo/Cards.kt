@@ -169,28 +169,39 @@ fun CardsScreen(cards: List<FuelCard>, pad: PaddingValues, onOpen: (FuelCard) ->
         contentPadding = PaddingValues(16.dp, pad.calculateTopPadding() + 4.dp, 16.dp, pad.calculateBottomPadding() + 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text(tr("Cartões"), style = MaterialTheme.typography.headlineSmall) }
+        item { ScreenTitle(tr("Cartões"), if (cards.isEmpty()) t("Os cartões das bombas, sempre no telemóvel", "Your fuel cards, always on your phone") else t("Toca num cartão para mostrares o código na bomba", "Tap a card to show its code at the station")) }
         if (cards.isEmpty()) item {
-            Text(
-                tr("Ainda não tens cartões. Toca em «Novo cartão», aponta a câmara ao código de barras do cartão da bomba e fica guardado. No posto, abres aqui e mostras ao leitor."),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(
+                Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            ) {
+                Icon(Icons.Filled.QrCodeScanner, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    t("Toca no + e aponta a câmara ao código do cartão. Fica guardado aqui.", "Tap + and point the camera at the card's code. It is kept here."),
+                    style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
         }
         items(cards, key = { it.id }) { c ->
             val sb = stationBrand(c.brand)
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(Brush.horizontalGradient(listOf(lerp(Color(0xFF0B0C0F), sb.color, 0.55f), Color(0xFF0B0C0F))))
-                    .clickable { onOpen(c) }.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // um ou dois cartões têm a forma de um cartão a sério; com mais, ficam baixos para caberem à vista
+            Column(
+                Modifier.fillMaxWidth().then(if (cards.size <= 2) Modifier.aspectRatio(1.7f) else Modifier.height(132.dp)).clip(RoundedCornerShape(20.dp))
+                    .background(Brush.linearGradient(listOf(lerp(Color(0xFF0B0C0F), sb.color, 0.62f), lerp(Color(0xFF0B0C0F), sb.color, 0.16f))))
+                    .clickable(onClickLabel = t("Mostrar o código", "Show the code")) { onOpen(c) }.padding(20.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                StationMark(sb, 48.dp)
-                Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Text(c.name.ifBlank { sb.label }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(sb.label, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
-                    Text("•••• " + c.number.takeLast(4), color = Color.White.copy(alpha = 0.85f), fontFamily = Barlow, fontSize = 14.sp)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    StationMark(sb, 48.dp)
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                        Text(c.name.ifBlank { sb.label }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (c.name.isNotBlank() && !c.name.contains(sb.label, true)) Text(sb.label, color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
-                Icon(Icons.Filled.QrCodeScanner, null, tint = Color.White.copy(alpha = 0.8f))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("•••• " + c.number.takeLast(4), color = Color.White, fontFamily = Barlow, fontSize = 19.sp, letterSpacing = 1.sp, modifier = Modifier.weight(1f))
+                    Icon(Icons.Filled.QrCodeScanner, null, Modifier.size(28.dp), tint = Color.White.copy(alpha = 0.9f))
+                }
             }
         }
     }

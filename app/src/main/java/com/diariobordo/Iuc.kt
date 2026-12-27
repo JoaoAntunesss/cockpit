@@ -1,11 +1,12 @@
 package com.diariobordo
 
 import android.content.Context
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -61,13 +62,15 @@ fun IucCard(car: Vehicle, onAddDoc: () -> Unit) {
     val total = num(totalTxt) ?: 0.0
     val nxt = iucNext(total, month)
     val monthNames = (1..12).map { monthName(it) }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("IUC: quando pagar", "Road tax (IUC): when to pay"), style = MaterialTheme.typography.titleMedium)
+    var open by rememberSaveable(car.id) { mutableStateOf(false) }
+    LinkRow(
+        Icons.Filled.AccountBalance, t("IUC", "Road tax (IUC)"),
+        if (nxt == null) t("Escolhe o mês da matrícula para saberes quando pagar", "Pick the registration month to see when to pay")
+        else t("Próximo pagamento em ${monthName(nxt.ym.monthValue)} de ${nxt.ym.year}", "Next payment in ${monthName(nxt.ym.monthValue)} ${nxt.ym.year}"),
+        open,
+    ) { open = !open }
+    if (open) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PickField(t("Mês da matrícula", "Registration month"), if (month in 1..12) monthName(month) else "", monthNames) {
                 month = monthNames.indexOf(it) + 1; IucPrefs.setMonth(ctx, car.id, month)
             }
