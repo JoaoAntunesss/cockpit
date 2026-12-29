@@ -26,7 +26,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.TextAlign
@@ -107,8 +107,8 @@ fun UserSignIn(busy: Boolean, onUser: (String, String) -> Unit) {
         return
     }
     val ready = user.isNotBlank() && pass.length >= 6 && !busy
-    val focus = LocalFocusManager.current
-    val go = { if (ready) { focus.clearFocus(); onUser(user, pass) } }
+    val keyboard = LocalSoftwareKeyboardController.current // sem tirar o cursor do campo: senão o Enter carregava num botão do ecrã de trás
+    val go = { if (ready) { keyboard?.hide(); onUser(user, pass) } }
     // o teclado da palavra-passe é mais alto do que o outro: volta a pôr o campo à vista
     val view = remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
