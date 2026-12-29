@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -21,7 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.TextAlign
@@ -90,6 +95,7 @@ fun Onboarding(onDone: () -> Unit) {
 
 
 /** Entrada para as contas criadas pela AW. Fica fechada, para a maioria continuar a entrar com um toque no Google. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun UserSignIn(busy: Boolean, onUser: (String, String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -101,15 +107,21 @@ fun UserSignIn(busy: Boolean, onUser: (String, String) -> Unit) {
         return
     }
     val ready = user.isNotBlank() && pass.length >= 6 && !busy
-    val go = { if (ready) onUser(user, pass) }
+    val focus = LocalFocusManager.current
+    val go = { if (ready) { focus.clearFocus(); onUser(user, pass) } }
+    // o teclado da palavra-passe é mais alto do que o outro: volta a pôr o campo à vista
+    val view = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val ime = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(focused, ime) { if (focused) view.bringIntoView() }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
-            user, { user = it }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+            user, { user = it }, Modifier.fillMaxWidth(), readOnly = busy, singleLine = true,
             label = { Text(t("Utilizador", "User name")) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
         )
         OutlinedTextField(
-            pass, { pass = it }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+            pass, { pass = it }, Modifier.fillMaxWidth().bringIntoViewRequester(view).onFocusChanged { focused = it.isFocused }, readOnly = busy, singleLine = true,
             label = { Text(t("Palavra-passe", "Password")) },
             visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
