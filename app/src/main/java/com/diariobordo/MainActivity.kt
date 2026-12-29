@@ -61,6 +61,7 @@ sealed interface Dlg {
     data object Account : Dlg
     data object KmD : Dlg
     data object Settings : Dlg
+    data object Help : Dlg
     data object Compare : Dlg
     data object Shared : Dlg
     data object Comm : Dlg
@@ -89,10 +90,12 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         AppLock.onReturn(this)
         Plano.retomar.intValue++
+        Ajuda.entrou()
     }
 
     override fun onStop() {
         super.onStop()
+        Ajuda.saiu()
         if (!AppLock.prompting) AppLock.stoppedAt = System.currentTimeMillis()
         CarWidget.refresh(this)
         PriceWidget.refresh(this)
@@ -294,6 +297,10 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
                                     text = { Text(tr("Definições e exportar")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
                                     onClick = { menu = false; dlg = Dlg.Settings },
                                 )
+                                DropdownMenuItem(
+                                    text = { Text(t("Ajuda e sugestões", "Help and feedback")) }, leadingIcon = { Icon(Icons.Filled.SupportAgent, null) },
+                                    onClick = { menu = false; dlg = Dlg.Help },
+                                )
                             }
                         }
                     },
@@ -384,6 +391,7 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
             Dlg.KmD -> d?.let { dd ->
                 KmDialog(dd.vehicle.km, { km -> vm.setKm(dd.vehicle, km); close() }, close)
             }
+            Dlg.Help -> AjudaDialogo(acc.email) { dlg = Dlg.None }
             Dlg.Settings -> SettingsSheet(
                 hasCar = d != null,
                 onPdf = { d?.let { dd -> try { Export.share(ctx, Export.pdf(ctx, dd), "application/pdf") } catch (_: Exception) {} } },
