@@ -1,0 +1,44 @@
+141:    	at com.diariobordo.AppDao_Impl$51.call(AppDao_Impl.java:1014)
+142:    	at com.diariobordo.AppDao_Impl$51.call(AppDao_Impl.java:1010)
+181:BUILD SUCCESSFUL in 1m 49s
+----
+    	at androidx.room.CoroutinesRoom$Companion$execute$2.invokeSuspend(CoroutinesRoom.kt:64)
+    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+    	at androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.kt:36)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+
+OpenGLRenderer W 12-29 21:24:03  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:03  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:04  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:05  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:05  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:06  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:06  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:07  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:07  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:08  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:08  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:08  2512  2555 Trying to start new animators on 0x7f3db2972520 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:08  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:08  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:08  2512  2555 Trying to start new animators on 0x7f3db2972520 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:09  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:09  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:09  2512  2555 Trying to start new animators on 0x7f3db2972520 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:10  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:10  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:10  2512  2555 Trying to start new animators on 0x7f3db2972520 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:10  2512  2555 Trying to start new animators on 0x7f3d80a19940 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:11  2512  2555 Trying to start new animators on 0x7f3db2fb0b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:11  2512  2555 Trying to start new animators on 0x7f3db2329850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:11  2512  2555 Trying to start new animators on 0x7f3db2972520 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:11  2512  2555 Trying to start new animators on 0x7f3d80a19940 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-29 21:24:11  2512  2555 Trying to start new animators on 0x7f3db1649570 (UnprojectedRipple) without an animation handle!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798579347998.json
+
+BUILD SUCCESSFUL in 1m 49s
+30 actionable tasks: 30 executed
