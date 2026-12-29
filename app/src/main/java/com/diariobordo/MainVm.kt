@@ -85,11 +85,12 @@ class MainVm(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun signIn(activity: android.app.Activity) = cloudJob {
-        Cloud.signIn(activity)
+    fun signIn(activity: android.app.Activity) = cloudJob { Cloud.signIn(activity); afterSignIn() }
+    fun signInUser(user: String, pass: String) = cloudJob { Cloud.signInUser(user, pass); afterSignIn() }
+
+    private suspend fun afterSignIn(): String =
         // Telemóvel novo: se ainda não há carros e existe cópia na nuvem, traz tudo.
         if (vehicles.value.isEmpty() && Cloud.restore(ctxApp)) tr("Sessão iniciada. Dados recuperados da nuvem.") else tr("Sessão iniciada.")
-    }
 
     fun signOut() = cloudJob(tr("Sessão terminada.")) { Cloud.signOut(ctxApp); null }
     fun deleteAccount() = cloudJob(t("Conta e dados da nuvem apagados. Os dados deste telemóvel ficam cá.", "Account and cloud data deleted. The data on this phone stays here.")) {

@@ -56,6 +56,12 @@ class Snapshot(
     val tires: List<Tire> = emptyList(),
 )
 
+/** "ana" ou "ana@awdigital.pt"; outros domínios entram com Google. */
+fun userEmail(user: String): String? {
+    val u = user.trim().lowercase().removeSuffix("@awdigital.pt")
+    return if (u.matches(Regex("[a-z0-9](?:[a-z0-9._-]{0,28}[a-z0-9])?"))) "$u@awdigital.pt" else null
+}
+
 object Cloud {
     /** Only works if google-services.json is placed in the app folder (see GUIDE.md). */
     fun configured(ctx: Context): Boolean = try { FirebaseApp.getApps(ctx).isNotEmpty() } catch (e: Throwable) { false }
@@ -89,6 +95,20 @@ object Cloud {
             val g = GoogleIdTokenCredential.createFrom(cred.data)
             FirebaseAuth.getInstance().signInWithCredential(GoogleAuthProvider.getCredential(g.idToken, null)).await()
         } else error(tr("Resposta de login inesperada."))
+    }
+
+    /** Contas criadas pela AW para quem não usa conta Google: só o utilizador e a palavra-passe. */
+    suspend fun signInUser(user: String, pass: String) {
+        val email = userEmail(user) ?: error(t("Esse utilizador não é válido. Para contas Gmail usa o botão Continuar com Google.", "That user name is not valid. For Gmail accounts use Continue with Google."))
+        try {
+            FirebaseAuth.getInstance().signInWithEmailAndPassword(email, pass).await()
+        } catch (e: com.google.firebase.FirebaseNetworkException) {
+            error(t("Sem ligação à internet. Tenta outra vez.", "No internet connection. Try again."))
+        } catch (e: com.google.firebase.FirebaseTooManyRequestsException) {
+            error(t("Demasiadas tentativas. Espera uns minutos e tenta outra vez.", "Too many attempts. Wait a few minutes and try again."))
+        } catch (e: com.google.firebase.auth.FirebaseAuthException) {
+            error(t("Utilizador ou palavra-passe errados.", "Wrong user name or password."))
+        }
     }
 
     suspend fun signOut(ctx: Context) {
@@ -183,7 +203,7 @@ object Cloud {
 @Composable
 fun AccountSheet(
     st: AccountState,
-    onSignIn: () -> Unit, onSignOut: () -> Unit, onUpload: () -> Unit, onRestore: () -> Unit, onAuto: (Boolean) -> Unit, onDelete: () -> Unit,
+    onSignIn: () -> Unit, onUser: (String, String) -> Unit, onSignOut: () -> Unit, onUpload: () -> Unit, onRestore: () -> Unit, onAuto: (Boolean) -> Unit, onDelete: () -> Unit,
     onClose: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onClose) {
@@ -203,6 +223,7 @@ fun AccountSheet(
                     Button(onClick = onSignIn, enabled = !st.busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                         Icon(Icons.Filled.AccountCircle, null); Spacer(Modifier.width(8.dp)); Text(tr("Entrar com Google"))
                     }
+                    UserSignIn(st.busy, onUser)
                 }
                 else -> {
                     Text("Sessão iniciada: ${st.email}", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
