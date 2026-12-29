@@ -6,17 +6,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -82,12 +89,47 @@ fun Onboarding(onDone: () -> Unit) {
 
 
 
-/** Ecrã de entrada: o Cockpit pede a conta Google antes de começar. Os dados continuam no telemóvel. */
+/** Entrada para as contas criadas pela AW. Fica fechada, para a maioria continuar a entrar com um toque no Google. */
 @Composable
-fun SignInGate(acc: AccountState, onSignIn: () -> Unit) {
+fun UserSignIn(busy: Boolean, onUser: (String, String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var user by rememberSaveable { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+    var show by remember { mutableStateOf(false) }
+    if (!open) {
+        TextButton(onClick = { open = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(t("Entrar com utilizador e palavra-passe", "Sign in with user name and password")) }
+        return
+    }
+    val ready = user.isNotBlank() && pass.length >= 6 && !busy
+    val go = { if (ready) onUser(user, pass) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            user, { user = it }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+            label = { Text(t("Utilizador", "User name")) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+        )
+        OutlinedTextField(
+            pass, { pass = it }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+            label = { Text(t("Palavra-passe", "Password")) },
+            visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { show = !show }) {
+                    Icon(if (show) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, if (show) t("Esconder palavra-passe", "Hide password") else t("Mostrar palavra-passe", "Show password"))
+                }
+            },
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { go() }),
+        )
+        FilledTonalButton(onClick = { go() }, enabled = ready, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(t("Entrar", "Sign in")) }
+    }
+}
+
+/** Ecrã de entrada: o Cockpit pede a conta antes de começar. Os dados continuam no telemóvel. */
+@Composable
+fun SignInGate(acc: AccountState, onUser: (String, String) -> Unit, onSignIn: () -> Unit) {
     Surface(Modifier.fillMaxSize().pointerInput(Unit) {}, color = MaterialTheme.colorScheme.background) {
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().padding(24.dp),
+            Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).heightIn(min = LocalConfiguration.current.screenHeightDp.dp - 60.dp).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.weight(1f))
@@ -96,7 +138,7 @@ fun SignInGate(acc: AccountState, onSignIn: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.AccountCircle, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
             Spacer(Modifier.height(32.dp))
-            Text(t("Entra com a tua conta Google", "Sign in with your Google account"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(t("Entra na tua conta", "Sign in to your account"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Text(
                 t("Assim podes guardar uma cópia na nuvem e passar tudo para outro telemóvel. Os teus registos ficam neste telemóvel; só vão para a nuvem se ligares a cópia.",
@@ -112,6 +154,8 @@ fun SignInGate(acc: AccountState, onSignIn: () -> Unit) {
                 if (acc.busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                 else Text(t("Continuar com Google", "Continue with Google"))
             }
+            Spacer(Modifier.height(8.dp))
+            UserSignIn(acc.busy, onUser)
         }
     }
 }

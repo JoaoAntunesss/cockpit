@@ -401,7 +401,7 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
             Dlg.Account -> {
                 val act = ctx as? Activity
                 AccountSheet(
-                    acc, onSignIn = { act?.let { vm.signIn(it) } }, onSignOut = vm::signOut, onUpload = vm::uploadNow,
+                    acc, onSignIn = { act?.let { vm.signIn(it) } }, onUser = vm::signInUser, onSignOut = vm::signOut, onUpload = vm::uploadNow,
                     onRestore = vm::restoreNow, onAuto = vm::setAuto, onDelete = vm::deleteAccount, onClose = close,
                 )
             }
@@ -434,7 +434,7 @@ fun AppRoot(vm: MainVm, go: String?, onGoDone: () -> Unit) {
         }
         // Login Google obrigatório (só quando a app tem Firebase; sem google-services.json funciona como antes).
         AnimatedVisibility(onboarded && acc.configured && acc.email == null, enter = fadeIn(), exit = fadeOut(tween(300))) {
-            SignInGate(acc) { (ctx as? Activity)?.let { vm.signIn(it) } }
+            SignInGate(acc, vm::signInUser) { (ctx as? Activity)?.let { vm.signIn(it) } }
         }
         // Plano: 24 horas grátis, depois 1 €/mês ou 10 €/ano (só com a conta Google iniciada).
         val email = acc.email
