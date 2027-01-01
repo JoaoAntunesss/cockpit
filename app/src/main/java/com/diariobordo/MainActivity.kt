@@ -125,10 +125,7 @@ class MainActivity : ComponentActivity() {
             if (AppLock.locked) LockScreen()
             else Box {
                 AppRoot(vm, launchAction.value) { launchAction.value = null }
-                if (Abertura.ativa) {
-                    val d by vm.data.collectAsStateWithLifecycle()
-                    AberturaPainel(d?.vehicle?.km) { Abertura.ativa = false }
-                }
+                if (Abertura.ativa) AberturaPainel { Abertura.ativa = false }
             }
         }
     }

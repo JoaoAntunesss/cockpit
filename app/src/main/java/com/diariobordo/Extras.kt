@@ -116,7 +116,7 @@ fun SettingsSheet(hasCar: Boolean, onPdf: () -> Unit, onCsv: () -> Unit, onImpor
             }
             SettingSwitch(
                 t("Animação ao abrir", "Opening animation"),
-                t("O ponteiro vai ao fundo e volta, como ao rodar a chave. Um toque salta.", "The needle sweeps up and back, like turning the key. Tap to skip."),
+                t("O filme do mostrador, com o ponteiro a subir. Um toque salta.", "The dial film, with the needle climbing. Tap to skip."),
                 abre,
             ) { abre = it; Abertura.guarda(ctx, it) }
             Text(tr("Língua"), fontWeight = FontWeight.SemiBold)
