@@ -120,7 +120,17 @@ class MainActivity : ComponentActivity() {
         PriceWorker.schedule(this)
         launchAction.value = intent?.getStringExtra("go")
         AppLock.initial(this)
-        setContent { if (AppLock.locked) LockScreen() else AppRoot(vm, launchAction.value) { launchAction.value = null } }
+        Abertura.prepara(this, savedInstanceState == null, launchAction.value != null)
+        setContent {
+            if (AppLock.locked) LockScreen()
+            else Box {
+                AppRoot(vm, launchAction.value) { launchAction.value = null }
+                if (Abertura.ativa) {
+                    val d by vm.data.collectAsStateWithLifecycle()
+                    AberturaPainel(d?.vehicle?.km) { Abertura.ativa = false }
+                }
+            }
+        }
     }
 }
 

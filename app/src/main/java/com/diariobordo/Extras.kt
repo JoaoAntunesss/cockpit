@@ -97,6 +97,7 @@ fun SettingsSheet(hasCar: Boolean, onPdf: () -> Unit, onCsv: () -> Unit, onImpor
     var est by remember { mutableStateOf(KmPrefs.on(ctx)) }
     var priceOn by remember { mutableStateOf(KmPrefs.priceOn(ctx)) }
     var lockOn by remember { mutableStateOf(AppLock.enabled(ctx)) }
+    var abre by remember { mutableStateOf(Abertura.ligada(ctx)) }
     var restoreArmed by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(
@@ -113,6 +114,11 @@ fun SettingsSheet(hasCar: Boolean, onPdf: () -> Unit, onCsv: () -> Unit, onImpor
                     FilterChip(selected = UiPrefs.mode == m, onClick = { UiPrefs.setMode(ctx, m) }, label = { Text(l) })
                 }
             }
+            SettingSwitch(
+                t("Animação ao abrir", "Opening animation"),
+                t("O ponteiro vai ao fundo e volta, como ao rodar a chave. Um toque salta.", "The needle sweeps up and back, like turning the key. Tap to skip."),
+                abre,
+            ) { abre = it; Abertura.guarda(ctx, it) }
             Text(tr("Língua"), fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(tr("Sistema") to 0, "Português" to 1, "English" to 2).forEach { (l, m) ->
