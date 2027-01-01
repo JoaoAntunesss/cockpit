@@ -124,7 +124,7 @@ private fun DrawScope.mostrador(t: Float, km: Int?, tm: TextMeasurer) {
 
     // quilómetros do carro, no visor
     if (km != null) {
-        val v = tm.measure("$km km", TextStyle(color = Color(0xFFFFB04A), fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = (r * 0.115f).toSp()))
+        val v = tm.measure("${fint(km)} km", TextStyle(color = Color(0xFFFFB04A), fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = (r * 0.115f).toSp()))
         val larg = v.size.width + r * 0.16f
         val alt = v.size.height + r * 0.04f
         val topo = c.y + r * 0.60f
@@ -157,7 +157,7 @@ private fun DrawScope.luzes(c: Offset, r: Float, t: Float) {
     for (i in 0..3) {
         val on = parte(t, 0.02f, 0.06f) * (1f - parte(t, 0.46f + i * 0.07f, 0.48f + i * 0.07f))
         if (on <= 0f) continue
-        val o = Offset(c.x + (i - 1.5f) * r * 0.24f, c.y + r * 0.36f)
+        val o = Offset(c.x + (i - 1.5f) * r * 0.22f, c.y + r * 0.31f)
         val cor = (if (i == 2) amb else verm).copy(alpha = on)
         fun l(x0: Float, y0: Float, x1: Float, y1: Float) = drawLine(cor, Offset(o.x + x0 * e, o.y + y0 * e), Offset(o.x + x1 * e, o.y + y1 * e), s.width, StrokeCap.Round)
         when (i) {
